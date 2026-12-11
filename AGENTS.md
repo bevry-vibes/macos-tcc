@@ -27,6 +27,7 @@ this process is documented in the upstream repo's [local tweaks pattern](https:/
 
 - The repository is the distribution. Do not publish to crates.io or a SwiftPM registry. Use a git tag, a path dependency, or a vendored copy.
 - Keep the Rust and Swift APIs aligned. Add a test when a service name or status changes.
+- Pin Rust and Swift to the latest stable versions in `rust-toolchain.toml`, `Package.swift`, and CI. Pin Node if a Node dependency is added.
 - Scope the crate to TCC checks and resets. Do not add UI automation.
 - Never request a permission from a terminal or a general harness. Build and sign an app, then launch it with `open`.
 - Keep the helper app signed with a stable identity. Ad-hoc signing breaks the grant on every rebuild.

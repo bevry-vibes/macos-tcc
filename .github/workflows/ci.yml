@@ -6,12 +6,19 @@ on:
 
 jobs:
   test:
-    runs-on: macos-latest
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@1.100.0
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
+      - name: toolchains
+        run: |
+          swift --version
+          rustc --version
+          cargo --version
       - name: rust format
         run: cargo fmt --check
       - name: rust clippy

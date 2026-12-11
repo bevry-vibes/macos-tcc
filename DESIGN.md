@@ -108,11 +108,12 @@ Use a protected path. A missing file means "try the next path", not "denied". Do
 | Exclude Automation | Apple Events need an app-specific target | a safe general probe exists |
 | Keep the helper app sample | it proves the bundle/signing flow | a consumer ships its own app template |
 | Keep the scripts in this repository | packaging and signing are part of the TCC workflow | a separate packaging tool becomes mature |
+| Pin Rust and Swift to the latest stable versions | a shared library must build with current toolchains | a supported platform lags behind |
 
 ## 6. Open items
 
 - Add Automation support if a safe general API exists.
 - Adopt the crate in `aural-keyboard` and `command-centre`; adopt the Swift package in `macos-notification-settings`.
 - Add a macOS CI matrix for the Swift package with a full Xcode SDK.
-- Add a release tag and a release workflow.
+- Add a release workflow.
 - Add a helper-app template with a menu-bar icon and a `doctor` view.

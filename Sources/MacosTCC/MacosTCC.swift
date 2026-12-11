@@ -1,5 +1,5 @@
-import ApplicationServices
-import CoreGraphics
+@preconcurrency import ApplicationServices
+@preconcurrency import CoreGraphics
 import Foundation
 
 /// A macOS Transparency, Consent, and Control (TCC) service covered by this package.

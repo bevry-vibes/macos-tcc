@@ -25,6 +25,12 @@ Automation (Apple Events) is not covered. It is app-specific. Use the app's own 
 
 The consuming app holds the grant. The library asks macOS about the current process. It does not receive a grant of its own.
 
+## toolchains
+
+- Rust `1.100.1`, pinned in `rust-toolchain.toml`.
+- Swift `6.4.2` with Xcode `27.2`, pinned by the `xcode-27` CI image and `swift-tools-version: 6.4`.
+- No Node dependency.
+
 ## use directly from the repository
 
 No crates.io and no SwiftPM registry are needed. The repository is the distribution.
@@ -55,7 +61,6 @@ Use the repository URL with SwiftPM:
 
 The products are `MacosTCC`, `tcc-doctor`, and `tcc-helper`.
 
-Or set `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX27.2.sdk` on this Mac when the Xcode SDK lacks the Swift modules.
 
 ### Command line
 
@@ -71,7 +76,7 @@ swift run tcc-doctor --json
 swift run tcc-doctor --reset Accessibility com.example.myapp
 ```
 
-The doctor only reads the status. It does not request a permission. A request must run inside the app that should receive the grant.
+By default, the doctor only reads the status. It does not request a permission. A request must run inside the app that should receive the grant.
 
 ### Helper app
 
@@ -154,8 +159,8 @@ try MacosTCC.reset(.accessibility, bundleIdentifier: "com.example.myapp")
 cargo fmt
 cargo clippy --all-targets -- -D warnings
 cargo test
-SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX27.2.sdk swift build
-SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX27.2.sdk swift test
+swift build
+swift test
 bash -n scripts/*.sh
 ```
 
