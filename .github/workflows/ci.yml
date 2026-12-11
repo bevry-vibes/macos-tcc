@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: rustfmt, clippy
+      - name: rust format
+        run: cargo fmt --check
+      - name: rust clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: rust test
+        run: cargo test
+      - name: swift build
+        run: swift build
+      - name: swift test
+        run: swift test
+      - name: shell syntax
+        run: bash -n scripts/*.sh

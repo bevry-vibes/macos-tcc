@@ -1,0 +1,118 @@
+* Assisted-by: OpenCode · DeepSeek V4.1 Flash <opencode-opencodego-deepseekv41flash@local>
+
+# Design
+
+## 1. Problem and goals
+
+macOS TCC checks were duplicated in several projects:
+
+- `aural-keyboard` has Input Monitoring preflight and self-disclaim.
+- `command-centre` has a Full Disk Access probe.
+- `macos-notification-settings` has an Accessibility helper app with a stable signature, icon, and file protocol.
+- `automate.md` documents the same rules for every project.
+
+The goals are:
+
+- one place for TCC checks in Rust and Swift;
+- one place for the helper-app packaging and signing recipe;
+- no crates.io or SwiftPM registry dependency;
+- a small API that a task-specific app can adopt by git tag, path, or vendor copy;
+- no terminal or general-harness grant.
+
+The non-goals are:
+
+- UI automation;
+- Apple Events automation;
+- a network service;
+- a general app framework.
+
+## 2. Architecture
+
+The repository root has two manifests:
+
+- `Cargo.toml` for the Rust crate;
+- `Package.swift` for the Swift package.
+
+The file trees do not collide:
+
+- Rust uses `src/`, `tests/`, and `Cargo.toml`;
+- Swift uses `Sources/`, `Tests/`, and `Package.swift`;
+- both use `README.md`, `LICENSE.md`, and `scripts/`.
+
+The Rust crate is `macos-tcc`. The Swift package is `MacosTCC`.
+
+The products are:
+
+- Rust: the `macos-tcc` library and the `tcc-doctor` binary.
+- Swift: the `MacosTCC` library, the `tcc-doctor` binary, and the `tcc-helper` sample app.
+
+The shell scripts build a helper app from a native binary:
+
+- `build-helper-app.sh` creates the bundle, sets the `Info.plist`, adds the icon, and signs it;
+- `install-helper-app.sh` installs to `~/Applications`, registers the app, and opens it;
+- `make-icon.sh` converts a 1024 pixel PNG to an icon set;
+- `tcc-reset.sh` wraps `tccutil reset`.
+
+## 3. Protocol and data decisions
+
+The TCC services are:
+
+| service | Rust value | Swift value | `tccutil` name | check |
+| --- | --- | --- | --- | --- |
+| Accessibility | `Service::Accessibility` | `.accessibility` | `Accessibility` | `AXIsProcessTrusted` |
+| Screen Recording | `Service::ScreenCapture` | `.screenCapture` | `ScreenCapture` | `CGPreflightScreenCaptureAccess` |
+| Input Monitoring | `Service::InputMonitoring` | `.inputMonitoring` | `ListenEvent` | `CGPreflightListenEventAccess` |
+| Full Disk Access | `Service::FullDiskAccess` | `.fullDiskAccess` | `SystemPolicyAllFiles` | protected-path probe |
+
+The status values are `Granted`, `NotGranted`, `Unknown`, and `Unavailable`.
+
+Full Disk Access has no preflight or request API. The probe opens a protected path and reads no content. The paths are `/Library/Preferences/com.apple.TimeMachine.plist`, then the user Time Machine plist, then Safari history. macOS 27 protects the user TCC database even from a Full Disk Access app, so the Time Machine plist is the primary probe.
+
+Automation (Apple Events) is not in the crate. It is app-specific. The app must send its own event and declare `NSAppleEventsUsageDescription`.
+
+The repository is the distribution:
+
+- Rust consumers use a git tag, a path, or a vendored copy;
+- Swift consumers use the repository URL with SwiftPM;
+- no crates.io or SwiftPM registry publication is required.
+
+## 4. Hard-won lessons
+
+### the app holds the grant
+
+A TCC grant is keyed to the app's code requirement. The library only checks the current process. A helper app must request the grant itself.
+
+### the terminal is the wrong subject
+
+A grant to Terminal or Ghostty covers every command the terminal starts. The prompt is misleading. Build a task-specific app, sign it, and grant only that app.
+
+### an app bundle is the simplest TCC subject
+
+LaunchServices gives the app its own responsible process. The prompt names the app. A raw binary launched from a shell can be attributed to the shell.
+
+### a stable signature is load-bearing
+
+An ad-hoc signature has only a cdhash. Every rebuild changes it, so the grant is lost. Use a self-signed code-signing certificate and sign the app with it.
+
+### Full Disk Access has no preflight
+
+Use a protected path. A missing file means "try the next path", not "denied". Do not request Full Disk Access when a scoped API is enough.
+
+## 5. Decision register
+
+| decision | reason | reopen when |
+| --- | --- | --- |
+| One repository for Rust and Swift | the TCC logic is the same and the lessons are shared | a language needs a different release cadence |
+| No crates.io publication | the repository is enough for git tags, paths, and vendor copies | a consumer needs registry resolution |
+| No SwiftPM registry | SwiftPM resolves the repository URL directly | a consumer needs registry resolution |
+| Exclude Automation | Apple Events need an app-specific target | a safe general probe exists |
+| Keep the helper app sample | it proves the bundle/signing flow | a consumer ships its own app template |
+| Keep the scripts in this repository | packaging and signing are part of the TCC workflow | a separate packaging tool becomes mature |
+
+## 6. Open items
+
+- Add Automation support if a safe general API exists.
+- Adopt the crate in `aural-keyboard` and `command-centre`; adopt the Swift package in `macos-notification-settings`.
+- Add a macOS CI matrix for the Swift package with a full Xcode SDK.
+- Add a release tag and a release workflow.
+- Add a helper-app template with a menu-bar icon and a `doctor` view.

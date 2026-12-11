@@ -1,0 +1,22 @@
+[package]
+name = "macos-tcc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "RPL-1.5"
+description = "Preflight and request macOS TCC permissions."
+repository = "https://github.com/bevry-vibes/macos-tcc"
+readme = "README.md"
+
+[lib]
+name = "macos_tcc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tcc-doctor"
+path = "src/bin/tcc-doctor.rs"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
