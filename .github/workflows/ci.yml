@@ -24,3 +24,8 @@ jobs:
         run: swift test
       - name: shell syntax
         run: bash -n scripts/*.sh
+      - name: helper app
+        run: |
+          swift build -c release --product tcc-helper
+          scripts/build-helper-app.sh .build/release/tcc-helper com.example.tcchelper "TCC Helper" "" 0.1.0 "$RUNNER_TEMP"
+          codesign -d "$RUNNER_TEMP/TCC Helper.app"

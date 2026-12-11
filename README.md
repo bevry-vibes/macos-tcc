@@ -97,10 +97,10 @@ A downstream project can run the scripts in place and send its own binary:
 
 The last argument is the output directory. It defaults to `build/` in this repository. Set `MACOS_TCC_SIGN_IDENTITY` to choose a signing identity; otherwise the script uses the first installed identity whose name contains `Code Signing`, and falls back to ad-hoc signing with a warning.
 
-The app opens and requests Accessibility by default. Pass a service name to the binary for another service:
+The app opens and requests Accessibility by default. Pass a service name through `open` for another service:
 
 ```sh
-"build/TCC Helper.app/Contents/MacOS/tcc-helper" screenCapture
+open -a "$HOME/Applications/TCC Helper.app" --args screenCapture
 ```
 
 Do not run the raw helper binary from a terminal for the first request. TCC can attribute the prompt to the terminal. Launch the signed app from `~/Applications`.
