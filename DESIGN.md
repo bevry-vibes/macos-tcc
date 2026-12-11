@@ -15,8 +15,8 @@ The goals are:
 
 - one place for TCC checks in Rust and Swift;
 - one place for the helper-app packaging and signing recipe;
-- no crates.io or SwiftPM registry dependency;
-- a small API that a task-specific app can adopt by git tag, path, or vendor copy;
+- no SwiftPM registry dependency; the Rust crate is also published to crates.io for published dependents;
+- a small API that a task-specific app can adopt through crates.io, a git tag, a path, or a vendor copy;
 - no terminal or general-harness grant.
 
 The non-goals are:
@@ -70,11 +70,11 @@ Full Disk Access has no preflight or request API. The probe opens a protected pa
 
 Automation (Apple Events) is not in the crate. It is app-specific. The app must send its own event and declare `NSAppleEventsUsageDescription`.
 
-The repository is the distribution:
+The repository is the distribution for Swift and the scripts:
 
-- Rust consumers use a git tag, a path, or a vendored copy;
+- Rust consumers use crates.io, a git tag, a path, or a vendored copy;
 - Swift consumers use the repository URL with SwiftPM;
-- no crates.io or SwiftPM registry publication is required.
+- no SwiftPM registry publication is required.
 
 ## 4. Hard-won lessons
 
@@ -103,7 +103,7 @@ Use a protected path. A missing file means "try the next path", not "denied". Do
 | decision | reason | reopen when |
 | --- | --- | --- |
 | One repository for Rust and Swift | the TCC logic is the same and the lessons are shared | a language needs a different release cadence |
-| No crates.io publication | the repository is enough for git tags, paths, and vendor copies | a consumer needs registry resolution |
+| Publish the Rust crate to crates.io | the aural release flow and cargo-install consumers need a registry version | a consumer needs a different registry |
 | No SwiftPM registry | SwiftPM resolves the repository URL directly | a consumer needs registry resolution |
 | Exclude Automation | Apple Events need an app-specific target | a safe general probe exists |
 | Keep the helper app sample | it proves the bundle/signing flow | a consumer ships its own app template |
@@ -113,7 +113,6 @@ Use a protected path. A missing file means "try the next path", not "denied". Do
 ## 6. Open items
 
 - Add Automation support if a safe general API exists.
-- Adopt the crate in `aural-keyboard` and `command-centre`; adopt the Swift package in `macos-notification-settings`.
 - Add a macOS CI matrix for the Swift package with a full Xcode SDK.
-- Add a release workflow.
+- Add GitHub release automation for the Swift package and helper scripts.
 - Add a helper-app template with a menu-bar icon and a `doctor` view.

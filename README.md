@@ -31,13 +31,20 @@ The consuming app holds the grant. The library asks macOS about the current proc
 - Swift `6.4.2` with Xcode `27.2`, pinned by the `xcode-27` CI image and `swift-tools-version: 6.4`.
 - No Node dependency.
 
-## use directly from the repository
+## use the crate
 
-No crates.io and no SwiftPM registry are needed. The repository is the distribution.
+The Rust crate is published to crates.io. Swift and the scripts use this repository directly; no SwiftPM registry is needed.
 
 ### Rust
 
-Use a git tag, a path, or a vendored copy:
+Use crates.io:
+
+```toml
+[dependencies]
+macos-tcc = "0.1.2"
+```
+
+Or use a git tag, a path, or a vendored copy:
 
 ```toml
 [dependencies]
@@ -168,13 +175,13 @@ CI runs Rust formatting, Clippy, Rust tests, Swift build, and Swift tests on mac
 
 Read [DESIGN.md](DESIGN.md) for the architecture and decisions. Read [automate.md](https://github.com/bevry-vibes/skills/blob/main/automate.md) for the permission rules.
 
-## related projects
+## adopted by
 
 - [aural-keyboard](https://github.com/bevry-vibes/aural-keyboard)
 - [command-centre](https://github.com/bevry-vibes/command-centre)
 - [macos-notification-settings](https://github.com/bevry-vibes/macos-notification-settings)
 
-Adoption in these projects is tracked in the open items of [DESIGN.md](DESIGN.md).
+All three pin the `0.1.2` release. The `aural` crate publishes with `macos-tcc` from crates.io.
 
 ## license
 

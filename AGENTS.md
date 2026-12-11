@@ -25,7 +25,7 @@ this process is documented in the upstream repo's [local tweaks pattern](https:/
 
 ## project rules
 
-- The repository is the distribution. Do not publish to crates.io or a SwiftPM registry. Use a git tag, a path dependency, or a vendored copy.
+- The Rust crate is published to crates.io for Cargo consumers and published dependents. Swift and the scripts use the repository directly. Do not publish a SwiftPM registry.
 - Keep the Rust and Swift APIs aligned. Add a test when a service name or status changes.
 - Pin Rust and Swift to the latest stable versions in `rust-toolchain.toml`, `Package.swift`, and CI. Pin Node if a Node dependency is added.
 - Scope the crate to TCC checks and resets. Do not add UI automation.
