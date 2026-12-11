@@ -1,7 +1,11 @@
 * Assisted-by: OpenCode · DeepSeek V4.1 Flash <opencode-opencodego-deepseekv41flash@local>
-* Companion: [1796976040476.companion.md](1796976040476.companion.md)
+* Companion: [1796976040476-scaffold-macos-tcc.companion.md](1796976040476-scaffold-macos-tcc.companion.md)
 
 # Scaffold macos-tcc
+
+## status
+
+Complete. Published at <https://github.com/bevry-vibes/macos-tcc> and tagged `v0.1.0`.
 
 ## goal
 
@@ -21,12 +25,12 @@ The TCC logic was duplicated across `aural-keyboard`, `command-centre`, and `mac
 
 ## steps
 
-1. Scaffold the Bevry base files, license, `AGENTS.md`, `DESIGN.md`, and this plan.
-2. Add the Rust crate, the Swift package, the doctor binaries, and the helper sample.
-3. Add the app-bundle, icon, signing, install, and reset scripts.
-4. Add tests and CI for Rust, Swift, and shell.
-5. Reference the repository from `automate.md`.
-6. Create the public GitHub repository and tag the first release.
+1. [x] Scaffold the Bevry base files, license, `AGENTS.md`, `DESIGN.md`, and this plan.
+2. [x] Add the Rust crate, the Swift package, the doctor binaries, and the helper sample.
+3. [x] Add the app-bundle, icon, signing, install, and reset scripts.
+4. [x] Add tests and CI for Rust, Swift, shell, and the packaged helper app.
+5. [x] Reference the repository from `automate.md`.
+6. [x] Create the public GitHub repository and tag the first release.
 
 ## verification
 
@@ -44,3 +48,4 @@ The TCC logic was duplicated across `aural-keyboard`, `command-centre`, and `mac
 - Adopt the Swift package in `macos-notification-settings`.
 - Add Automation support if a safe general API exists.
 - Add a release workflow and a menu-bar helper template.
+- Add a `doctor` view to the helper-app template.
