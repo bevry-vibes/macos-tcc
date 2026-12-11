@@ -41,7 +41,7 @@ Use a git tag, a path, or a vendored copy:
 
 ```toml
 [dependencies]
-macos-tcc = { git = "https://github.com/bevry-vibes/macos-tcc", tag = "v0.1.0" }
+macos-tcc = { git = "https://github.com/bevry-vibes/macos-tcc", tag = "v0.1.1" }
 ```
 
 Or clone the repository and use a path:
@@ -56,7 +56,7 @@ macos-tcc = { path = "../macos-tcc" }
 Use the repository URL with SwiftPM:
 
 ```swift
-.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.1.0")
+.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.1.1")
 ```
 
 The products are `MacosTCC`, `tcc-doctor`, and `tcc-helper`.

@@ -5,7 +5,7 @@
 
 ## status
 
-Complete. Published at <https://github.com/bevry-vibes/macos-tcc> and tagged `v0.1.0`.
+Complete. Published at <https://github.com/bevry-vibes/macos-tcc>; latest tag `v0.1.1`.
 
 ## goal
 

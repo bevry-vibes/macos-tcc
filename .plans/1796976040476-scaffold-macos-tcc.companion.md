@@ -125,3 +125,13 @@ The latest available pins are Rust `1.100.1` and Swift `6.4.2` (Xcode 27.2 / too
 ```
 
 Local Rust and Swift checks pass. I’m committing the pin update, then CI will confirm the new `xcode-27` image and Rust `1.100.1` pin.
+
+---
+
+# response
+
+``` json
+{ "agent": "opencode-opencodego-deepseekv41flash", "session": "ses_d9d0c943cffd4mPWKMhqYPcpk6", "message": "msg_264281f33001nkRa015w71D15N", "time": "2026-12-11T08:11:20.761Z" }
+```
+
+CI confirms the new pins. I’m releasing them as `v0.1.1` so consumers do not pin the older toolchain tag.
