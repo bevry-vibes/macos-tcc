@@ -107,7 +107,7 @@ A downstream project can run the scripts in place and send its own binary:
   ./build
 ```
 
-The last argument is the output directory. It defaults to `build/` in this repository. Set `MACOS_TCC_SIGN_IDENTITY` to choose a signing identity; otherwise the script uses the first installed identity whose name contains `Code Signing`, and falls back to ad-hoc signing with a warning.
+The last argument is the output directory. It defaults to `build/` in this repository. Run `scripts/make-signing-identity.sh` once to create the shared `Bevry Self-Signing` identity. `build-helper-app.sh` calls `scripts/sign-helper-app.sh`, which uses `BEVRY_SIGN_IDENTITY` (or `MACOS_TCC_SIGN_IDENTITY`) when set, then `Bevry Self-Signing`, and falls back to ad-hoc signing with a warning.
 
 The app opens and requests Accessibility by default. Pass a service name through `open` for another service:
 

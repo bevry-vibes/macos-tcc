@@ -31,24 +31,5 @@ else
 	plutil -remove CFBundleIconFile "$APP/Contents/Info.plist"
 fi
 
-IDENTITY=${MACOS_TCC_SIGN_IDENTITY:-}
-if [ -z "$IDENTITY" ]; then
-	# Prefer a self-signed identity named "... Code Signing". The Apple
-	# Development identity also works, but a self-signed one does not expire
-	# with a team membership.
-	IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null \
-		| sed -n 's/.*"\(.*\)"/\1/p' \
-		| grep -i 'code signing' \
-		| head -1 || true)
-fi
-if [ -z "$IDENTITY" ]; then
-	IDENTITY="-"
-	echo "warning: no stable signing identity found; using ad-hoc signing" >&2
-	echo "warning: the TCC grant will be invalidated on every rebuild" >&2
-	echo "warning: set MACOS_TCC_SIGN_IDENTITY to a self-signed Code Signing identity" >&2
-fi
-
-codesign --force --sign "$IDENTITY" "$APP"
 echo "built: $APP"
-echo "identity: $IDENTITY"
-codesign -d -r- "$APP" 2>&1 | tail -1
+"$ROOT/scripts/sign-helper-app.sh" "$APP"

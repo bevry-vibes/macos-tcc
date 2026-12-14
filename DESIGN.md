@@ -92,7 +92,7 @@ LaunchServices gives the app its own responsible process. The prompt names the a
 
 ### a stable signature is load-bearing
 
-An ad-hoc signature has only a cdhash. Every rebuild changes it, so the grant is lost. Use a self-signed code-signing certificate and sign the app with it.
+An ad-hoc signature has only a cdhash. Every rebuild changes it, so the grant is lost. Use `scripts/make-signing-identity.sh` to create the shared `Bevry Self-Signing` certificate once, and sign every helper with `scripts/sign-helper-app.sh`. The identity is local and unnotarised; it stabilises the code requirement, while the bundle identifier keeps each app's grants separate.
 
 ### Full Disk Access has no preflight
 
