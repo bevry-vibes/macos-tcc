@@ -13,7 +13,7 @@ Create a shared repository for macOS TCC checks, helper-app packaging, and reset
 
 ## context
 
-The TCC logic was duplicated across `aural-keyboard`, `command-centre`, and `macos-notification-settings`. The upstream guide documented the same rules. The repository is the distribution. No crates.io or SwiftPM registry is required.
+The TCC logic was duplicated across `aural-keyboard`, `command-centre`, and `macos-notification-settings-automator`. The upstream guide documented the same rules. The repository is the distribution. No crates.io or SwiftPM registry is required.
 
 ## decisions
 
@@ -45,7 +45,7 @@ The TCC logic was duplicated across `aural-keyboard`, `command-centre`, and `mac
 ## open items
 
 - Adopt the crate in `aural-keyboard` and `command-centre`.
-- Adopt the Swift package in `macos-notification-settings`.
+- Adopt the Swift package in `macos-notification-settings-automator`.
 - Add Automation support if a safe general API exists.
 - Add a release workflow and a menu-bar helper template.
 - Add a `doctor` view to the helper-app template.

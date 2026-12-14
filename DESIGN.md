@@ -8,7 +8,7 @@ macOS TCC checks were duplicated in several projects:
 
 - `aural-keyboard` has Input Monitoring preflight and self-disclaim.
 - `command-centre` has a Full Disk Access probe.
-- `macos-notification-settings` has an Accessibility helper app with a stable signature, icon, and file protocol.
+- `macos-notification-settings-automator` has an Accessibility helper app with a stable signature, icon, and file protocol.
 - `automate.md` documents the same rules for every project.
 
 The goals are:

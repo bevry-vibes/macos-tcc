@@ -179,7 +179,7 @@ Read [DESIGN.md](DESIGN.md) for the architecture and decisions. Read [automate.m
 
 - [aural-keyboard](https://github.com/bevry-vibes/aural-keyboard)
 - [command-centre](https://github.com/bevry-vibes/command-centre)
-- [macos-notification-settings](https://github.com/bevry-vibes/macos-notification-settings)
+- [macos-notification-settings-automator](https://github.com/bevry-vibes/macos-notification-settings-automator)
 
 All three pin the `0.1.2` release. The `aural` crate publishes with `macos-tcc` from crates.io.
 
