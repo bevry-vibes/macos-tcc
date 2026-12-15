@@ -25,6 +25,16 @@ Automation (Apple Events) is not covered. It is app-specific. Use the app's own 
 
 The consuming app holds the grant. The library asks macOS about the current process. It does not receive a grant of its own.
 
+## macOS 27 notes
+
+- **Other apps' data (macOS 27):** access to another developer's app data containers and app group containers is denied by default and no longer prompts. The user grants a specific container in System Settings > Privacy & Security > Files & Folders. An app with a bundle identifier can receive the grant. A process without one needs Full Disk Access. Reset names: `SystemPolicyAppData`, `SystemPolicyAppDataDetailed`.
+- **Folder-scoped Full Disk Access (macOS 27.3):** the user can grant Full Disk Access to chosen folders only. Choose Folder appears when the user approves the request, and the info button in Files & Folders edits folder grants.
+- **Per-target Accessibility (macOS 27.3):** `AXIsProcessTrustedWithOptions` accepts `kAXTrustedCheckOptionTargetBundleIdentifier` (one bundle identifier or an array) with `kAXTrustedCheckOptionPrompt` to check or request access to those apps only. `kAXTrustedCheckTargetAllApplications` means every app. The result is advisory and a rejected request returns `kAXErrorAPIDisabled`.
+- **Who gets a prompt:** macOS 27.3 shows the Accessibility prompt only for Apple-entitled apps. Other apps appear under Recently Requested. The user adds the app and picks Choose Apps (per target app, At Any Time or Ask First) instead of Override System Protections. Ask First shows a temporary Allow Until Tomorrow prompt that can lapse when the target restarts or the screen locks.
+- **Synthetic input:** per-target Accessibility does not grant `CGEventPost`. `CGPreflightPostEventAccess()` stays false and WindowServer rejects posts with EventQuarantine. Posting input events needs the broad System & App Protection Override grant.
+- The helper APIs in this repository cover global Accessibility only today. Use `AXIsProcessTrustedWithOptions` directly for per-target requests until per-target helpers are added.
+- Reset: `Accessibility` covers both global and per-target grants.
+
 ## toolchains
 
 - Rust `1.100.1`, pinned in `rust-toolchain.toml`.

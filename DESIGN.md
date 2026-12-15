@@ -78,6 +78,15 @@ The repository is the distribution for Swift and the scripts:
 
 ## 4. Hard-won lessons
 
+### macOS 27 permissions
+
+- Access to another developer's app data containers and app group containers is denied by default and does not prompt. The user manages it per container in Files & Folders. A container grant needs a bundle identifier; processes without one need Full Disk Access.
+- On 27.3, Full Disk Access can cover chosen folders. A folder grant and a container grant both key to the code requirement.
+- On 27.3, Accessibility is per target app. `AXIsProcessTrustedWithOptions` takes `kAXTrustedCheckOptionTargetBundleIdentifier` (a bundle identifier or an array) and `kAXTrustedCheckOptionPrompt`; the result is advisory and `kAXErrorAPIDisabled` reports a rejected request. `AXIsProcessTrusted()` alone is true when the process can access all apps or at least one app.
+- The Accessibility prompt appears only for Apple-entitled apps. Other apps list under Recently Requested, and the user picks Choose Apps or Override System Protections. Ask First grants are temporary and can lapse on target restart or screen lock.
+- Per-target Accessibility does not grant synthetic input. `CGPreflightPostEventAccess()` is false and WindowServer rejects `CGEvent.post` with EventQuarantine. `CGEvent.postToPid` mouse clicks do not register.
+- Service names for `tccutil reset` on 27.3: `Accessibility`, `ScreenCapture`, `ListenEvent`, `AppleEvents`, `SystemPolicyAllFiles`, `SystemPolicyAppData`, `SystemPolicyAppDataDetailed`.
+
 ### the app holds the grant
 
 A TCC grant is keyed to the app's code requirement. The library only checks the current process. A helper app must request the grant itself.
@@ -111,6 +120,9 @@ Use a protected path. A missing file means "try the next path", not "denied". Do
 | Pin Rust and Swift to the latest stable versions | a shared library must build with current toolchains | a supported platform lags behind |
 
 ## 6. Open items
+
+- Add Swift and Rust helpers for per-target Accessibility (`kAXTrustedCheckOptionTargetBundleIdentifier`) on macOS 27.3 when a downstream app needs them.
+- Add the other-app data reset names to the reset scripts when the wrappers accept them.
 
 - Add Automation support if a safe general API exists.
 - Add a macOS CI matrix for the Swift package with a full Xcode SDK.
