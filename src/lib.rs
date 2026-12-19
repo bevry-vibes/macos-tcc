@@ -1,9 +1,11 @@
 //! Preflight and request macOS Transparency, Consent, and Control (TCC) permissions.
 //!
 //! The consuming app holds the grant. This crate only asks macOS about the
-//! current process. Accessibility is the process that calls the API.
+//! current process. The calling process is the subject of the TCC check.
 //!
-//! Scope: Accessibility, Screen Recording, Input Monitoring, and Full Disk Access.
+//! Scope: System & App Protection Override, Screen Recording, Input Monitoring, and Full Disk Access.
+//! The TCC service key and API identifiers for System & App Protection Override
+//! keep the historical name `Accessibility`.
 //! Automation (Apple Events) is app-specific. Use the app's own Apple event
 //! call and `NSAppleEventsUsageDescription` for that service.
 
@@ -69,7 +71,7 @@ impl Service {
     /// A human readable service name.
     pub fn label(self) -> &'static str {
         match self {
-            Service::Accessibility => "Accessibility",
+            Service::Accessibility => "System & App Protection Override",
             Service::ScreenCapture => "Screen Recording",
             Service::InputMonitoring => "Input Monitoring",
             Service::FullDiskAccess => "Full Disk Access",
@@ -160,7 +162,7 @@ mod ffi {
         pub fn CFRelease(cf: *const c_void);
     }
 
-    /// Look up the per-target Accessibility key on macOS 27.3 or later.
+    /// Look up the per-target System & App Protection Override key on macOS 27.3 or later.
     pub unsafe fn target_bundle_identifier_key() -> Option<*const c_void> {
         let name = c"kAXTrustedCheckOptionTargetBundleIdentifier";
         let symbol = unsafe { libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) };
@@ -189,15 +191,15 @@ fn from_boolean(value: ffi::Boolean) -> Status {
     }
 }
 
-/// Check Accessibility for the current process.
+/// Check System & App Protection Override for the current process.
 #[cfg(target_os = "macos")]
 pub fn accessibility() -> Status {
-    // SAFETY: the function has no arguments and returns a Boolean. The process
-    // is the Accessibility subject.
+    // SAFETY: the function has no arguments and returns a Boolean. The calling
+    // process is the subject of the check.
     unsafe { from_boolean(ffi::AXIsProcessTrusted()) }
 }
 
-/// Ask macOS to show the Accessibility prompt for the current process.
+/// Request System & App Protection Override for the current process.
 #[cfg(target_os = "macos")]
 pub fn request_accessibility() -> Status {
     // SAFETY: the dictionary contains the documented prompt key and a Boolean
@@ -222,7 +224,7 @@ pub fn request_accessibility() -> Status {
     }
 }
 
-/// Check Accessibility access for specific target applications.
+/// Check System & App Protection Override access for specific target applications.
 ///
 /// On macOS 27.3 or later this checks only the listed bundle identifiers.
 /// On earlier versions it falls back to the broad check.
@@ -285,7 +287,7 @@ pub fn accessibility_for(targets: &[&str]) -> Status {
     }
 }
 
-/// Request Accessibility access for specific target applications.
+/// Request System & App Protection Override access for specific target applications.
 ///
 /// On macOS 27.3 or later this requests only the listed bundle identifiers.
 /// On earlier versions it falls back to the broad request.
@@ -463,14 +465,17 @@ mod tests {
 
     #[test]
     fn labels_are_human_readable() {
-        assert_eq!(Service::Accessibility.label(), "Accessibility");
+        assert_eq!(
+            Service::Accessibility.label(),
+            "System & App Protection Override"
+        );
         assert_eq!(Service::ScreenCapture.label(), "Screen Recording");
         assert_eq!(Service::InputMonitoring.label(), "Input Monitoring");
         assert_eq!(Service::FullDiskAccess.label(), "Full Disk Access");
     }
 
     #[test]
-    fn targeted_accessibility_returns_a_status() {
+    fn targeted_access_returns_a_status() {
         let status = accessibility_for(&["com.apple.systempreferences"]);
         assert!(matches!(
             status,

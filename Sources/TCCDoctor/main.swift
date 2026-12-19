@@ -37,4 +37,4 @@ for service in TCCService.allCases {
 }
 print("")
 print("The doctor does not request permissions. Request from the app.")
-print("Reset: tcc-doctor --reset Accessibility com.example.myapp")
+print("Reset (TCC service name): tcc-doctor --reset Accessibility com.example.myapp")

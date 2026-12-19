@@ -4,7 +4,7 @@ import MacosTCC
 let requested = CommandLine.arguments.dropFirst().first ?? "accessibility"
 guard let service = TCCService(name: requested) else {
 	fputs("unknown service: \(requested)\n", stderr)
-	fputs("services: Accessibility, ScreenCapture, ListenEvent, SystemPolicyAllFiles\n", stderr)
+	fputs("services: Accessibility (System & App Protection Override), ScreenCapture, ListenEvent, SystemPolicyAllFiles\n", stderr)
 	exit(2)
 }
 let current = MacosTCC.status(service)

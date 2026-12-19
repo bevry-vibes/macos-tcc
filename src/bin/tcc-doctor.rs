@@ -23,7 +23,9 @@ fn parse_service(value: &str) -> Option<Service> {
 fn usage() -> ExitCode {
     eprintln!("usage: tcc-doctor [--json]");
     eprintln!("       tcc-doctor --reset <service> <bundle-id>");
-    eprintln!("services: Accessibility, ScreenCapture, ListenEvent, SystemPolicyAllFiles");
+    eprintln!(
+        "services: Accessibility (System & App Protection Override), ScreenCapture, ListenEvent, SystemPolicyAllFiles"
+    );
     ExitCode::from(2)
 }
 
@@ -63,7 +65,9 @@ fn main() -> ExitCode {
             }
             println!();
             println!("The doctor does not request permissions. Request from the app.");
-            println!("Reset: tcc-doctor --reset Accessibility com.example.myapp");
+            println!(
+                "Reset (TCC service name): tcc-doctor --reset Accessibility com.example.myapp"
+            );
         }
         ExitCode::SUCCESS
     }

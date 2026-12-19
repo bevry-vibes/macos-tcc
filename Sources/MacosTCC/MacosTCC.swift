@@ -22,7 +22,7 @@ public enum TCCService: String, CaseIterable {
 	/// A human readable service name.
 	public var label: String {
 		switch self {
-		case .accessibility: return "Accessibility"
+		case .accessibility: return "System & App Protection Override"
 		case .screenCapture: return "Screen Recording"
 		case .inputMonitoring: return "Input Monitoring"
 		case .fullDiskAccess: return "Full Disk Access"
@@ -88,10 +88,10 @@ public enum MacosTCC {
 		return AXIsProcessTrustedWithOptions(options) ? .granted : .notGranted
 	}
 
-	/// Check Accessibility access for specific target applications.
+	/// Check System & App Protection Override access for specific target applications.
 	///
 	/// On macOS 27.3 or later this checks only the listed bundle identifiers.
-	/// On earlier versions it falls back to the broad Accessibility check.
+	/// On earlier versions it falls back to the broad check.
 	public static func accessibility(targets: [String]) -> TCCStatus {
 		guard !targets.isEmpty else { return accessibility() }
 		if #available(macOS 27.3, *) {
@@ -101,10 +101,10 @@ public enum MacosTCC {
 		return accessibility()
 	}
 
-	/// Request Accessibility access for specific target applications.
+	/// Request System & App Protection Override access for specific target applications.
 	///
 	/// On macOS 27.3 or later this requests only the listed bundle identifiers.
-	/// On earlier versions it falls back to the broad Accessibility request.
+	/// On earlier versions it falls back to the broad request.
 	public static func requestAccessibility(targets: [String]) -> TCCStatus {
 		guard !targets.isEmpty else { return requestAccessibility() }
 		if #available(macOS 27.3, *) {

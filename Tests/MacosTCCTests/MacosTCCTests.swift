@@ -10,6 +10,7 @@ final class MacosTCCTests: XCTestCase {
 	}
 
 	func testLabels() {
+		XCTAssertEqual(TCCService.accessibility.label, "System & App Protection Override")
 		XCTAssertEqual(TCCService.screenCapture.label, "Screen Recording")
 		XCTAssertEqual(TCCService.inputMonitoring.label, "Input Monitoring")
 	}
@@ -21,7 +22,7 @@ final class MacosTCCTests: XCTestCase {
 		XCTAssertNil(TCCService(name: "Automation"))
 	}
 
-	func testTargetedAccessibilityReturnsStatus() {
+	func testTargetedAccessReturnsStatus() {
 		let status = MacosTCC.accessibility(targets: ["com.apple.systempreferences"])
 		XCTAssertTrue([.granted, .notGranted, .unknown, .unavailable].contains(status))
 	}

@@ -8,7 +8,7 @@ macOS TCC checks were duplicated in several projects:
 
 - `aural-keyboard` has Input Monitoring preflight and self-disclaim.
 - `command-centre` has a Full Disk Access probe.
-- `macos-notification-settings-automator` has an Accessibility helper app with a stable signature, icon, and file protocol.
+- `macos-notification-settings-automator` has a helper app approved under System & App Protection Override with a stable signature, icon, and file protocol.
 - `automate.md` documents the same rules for every project.
 
 The goals are:
@@ -59,12 +59,14 @@ The TCC services are:
 
 | service | Rust value | Swift value | `tccutil` name | check |
 | --- | --- | --- | --- | --- |
-| Accessibility | `Service::Accessibility` | `.accessibility` | `Accessibility` | `AXIsProcessTrusted` |
+| System & App Protection Override | `Service::Accessibility` | `.accessibility` | `Accessibility` | `AXIsProcessTrusted` |
 | Screen Recording | `Service::ScreenCapture` | `.screenCapture` | `ScreenCapture` | `CGPreflightScreenCaptureAccess` |
 | Input Monitoring | `Service::InputMonitoring` | `.inputMonitoring` | `ListenEvent` | `CGPreflightListenEventAccess` |
 | Full Disk Access | `Service::FullDiskAccess` | `.fullDiskAccess` | `SystemPolicyAllFiles` | protected-path probe |
 
 The status values are `Granted`, `NotGranted`, `Unknown`, and `Unavailable`.
+
+On macOS 27.3 and later, the user-facing permission is System & App Protection Override. Earlier macOS calls it Accessibility, and the Accessibility pane on macOS 27.3 lists only Apple-designated Accessibility apps. The service key, reset name, enum values, and API identifiers keep the historical name `Accessibility`: `Service::Accessibility`, `.accessibility`, `tccutil reset Accessibility`, and `AXIsProcessTrusted`.
 
 Full Disk Access has no preflight or request API. The probe opens a protected path and reads no content. The paths are `/Library/Preferences/com.apple.TimeMachine.plist`, then the user Time Machine plist, then Safari history. macOS 27 protects the user TCC database even from a Full Disk Access app, so the Time Machine plist is the primary probe.
 
@@ -82,10 +84,10 @@ The repository is the distribution for Swift and the scripts:
 
 - Access to another developer's app data containers and app group containers is denied by default and does not prompt. The user manages it per container in Files & Folders. A container grant needs a bundle identifier; processes without one need Full Disk Access.
 - On 27.3, Full Disk Access can cover chosen folders. A folder grant and a container grant both key to the code requirement.
-- On 27.3, Accessibility is per target app. `AXIsProcessTrustedWithOptions` takes `kAXTrustedCheckOptionTargetBundleIdentifier` (a bundle identifier or an array) and `kAXTrustedCheckOptionPrompt`; the result is advisory and `kAXErrorAPIDisabled` reports a rejected request. `AXIsProcessTrusted()` alone is true when the process can access all apps or at least one app.
-- The Accessibility prompt appears only for Apple-entitled apps. Other apps list under Recently Requested, and the user picks Choose Apps or Override System Protections. Ask First grants are temporary and can lapse on target restart or screen lock.
-- Per-target Accessibility does not grant synthetic input. `CGPreflightPostEventAccess()` is false and WindowServer rejects `CGEvent.post` with EventQuarantine. `CGEvent.postToPid` mouse clicks do not register.
-- Service names for `tccutil reset` on 27.3: `Accessibility`, `ScreenCapture`, `ListenEvent`, `AppleEvents`, `SystemPolicyAllFiles`, `SystemPolicyAppData`, `SystemPolicyAppDataDetailed`.
+- On 27.3, System & App Protection Override is per target app. The user approves non-Apple apps under System Settings > Privacy & Security > System & App Protection Override; the Accessibility pane lists only Apple-designated apps. `AXIsProcessTrustedWithOptions` takes `kAXTrustedCheckOptionTargetBundleIdentifier` (a bundle identifier or an array) and `kAXTrustedCheckOptionPrompt`; the result is advisory and `kAXErrorAPIDisabled` reports a rejected request. `AXIsProcessTrusted()` alone is true when the process can access all apps or at least one app.
+- The system prompt appears only for Apple-entitled apps. Other apps list under Recently Requested, and the user picks Choose Apps or Override System Protections. Ask First grants are temporary and can lapse on target restart or screen lock.
+- Per-target access does not grant synthetic input. `CGPreflightPostEventAccess()` is false and WindowServer rejects `CGEvent.post` with EventQuarantine. `CGEvent.postToPid` mouse clicks do not register.
+- Service names for `tccutil reset` on 27.3: `Accessibility` (the reset name for System & App Protection Override), `ScreenCapture`, `ListenEvent`, `AppleEvents`, `SystemPolicyAllFiles`, `SystemPolicyAppData`, `SystemPolicyAppDataDetailed`.
 
 ### the app holds the grant
 
