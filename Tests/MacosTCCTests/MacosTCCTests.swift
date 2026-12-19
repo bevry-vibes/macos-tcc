@@ -20,4 +20,9 @@ final class MacosTCCTests: XCTestCase {
 		XCTAssertEqual(TCCService(name: "ListenEvent"), .inputMonitoring)
 		XCTAssertNil(TCCService(name: "Automation"))
 	}
+
+	func testTargetedAccessibilityReturnsStatus() {
+		let status = MacosTCC.accessibility(targets: ["com.apple.systempreferences"])
+		XCTAssertTrue([.granted, .notGranted, .unknown, .unavailable].contains(status))
+	}
 }

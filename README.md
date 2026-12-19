@@ -38,7 +38,7 @@ The consuming app holds the grant. The library asks macOS about the current proc
 ## toolchains
 
 - Rust `1.100.1`, pinned in `rust-toolchain.toml`.
-- Swift `6.4.2` with Xcode `27.2`, pinned by the `xcode-27` CI image and `swift-tools-version: 6.4`.
+- Swift `6.4.4` with Xcode `27.3`, pinned by the `xcode-27` CI image and `swift-tools-version: 6.4`.
 - No Node dependency.
 
 ## use the crate
@@ -51,14 +51,14 @@ Use crates.io:
 
 ```toml
 [dependencies]
-macos-tcc = "0.1.2"
+macos-tcc = "0.2.0"
 ```
 
 Or use a git tag, a path, or a vendored copy:
 
 ```toml
 [dependencies]
-macos-tcc = { git = "https://github.com/bevry-vibes/macos-tcc", tag = "v0.1.2" }
+macos-tcc = { git = "https://github.com/bevry-vibes/macos-tcc", tag = "v0.2.0" }
 ```
 
 Or clone the repository and use a path:
@@ -73,7 +73,7 @@ macos-tcc = { path = "../macos-tcc" }
 Use the repository URL with SwiftPM:
 
 ```swift
-.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.1.2")
+.package(url: "https://github.com/bevry-vibes/macos-tcc", from: "0.2.0")
 ```
 
 The products are `MacosTCC`, `tcc-doctor`, and `tcc-helper`.
@@ -143,10 +143,14 @@ scripts/tcc-reset.sh SystemPolicyAllFiles com.example.tcchelper
 Rust:
 
 ```rust
-use macos_tcc::{Service, Status, status, request, reset};
+use macos_tcc::{
+	Service, Status, accessibility_for, request, request_accessibility_for, reset, status,
+};
 
 let current: Status = status(Service::Accessibility);
 let result: Status = request(Service::Accessibility);
+let settings = accessibility_for(&["com.apple.systempreferences"]);
+let requested = request_accessibility_for(&["com.apple.systempreferences"]);
 reset(Service::Accessibility, "com.example.myapp")?;
 ```
 
@@ -157,6 +161,8 @@ import MacosTCC
 
 let current = MacosTCC.status(.accessibility)
 let result = MacosTCC.request(.accessibility)
+let settings = MacosTCC.accessibility(targets: ["com.apple.systempreferences"])
+let requested = MacosTCC.requestAccessibility(targets: ["com.apple.systempreferences"])
 try MacosTCC.reset(.accessibility, bundleIdentifier: "com.example.myapp")
 ```
 
@@ -166,7 +172,7 @@ try MacosTCC.reset(.accessibility, bundleIdentifier: "com.example.myapp")
 - Sign the app with a stable identity. An ad-hoc signature re-prompts on every rebuild.
 - Launch the app with `open` or a double click. Do not launch the inner binary from a terminal for the first request.
 - The prompt and the System Settings row must name the app.
-- Grant only the service the task needs.
+- Grant only the service the task needs. On macOS 27.3 or later, request Accessibility only for the target apps the helper controls.
 - Use the helper app for the request. The library does not request on behalf of the terminal.
 - Run the scripts from a clone of this repository. Do not copy them into each project.
 
@@ -191,7 +197,7 @@ Read [DESIGN.md](DESIGN.md) for the architecture and decisions. Read [automate.m
 - [command-centre](https://github.com/bevry-vibes/command-centre)
 - [macos-notification-settings-automator](https://github.com/bevry-vibes/macos-notification-settings-automator)
 
-All three pin the `0.1.2` release. The `aural` crate publishes with `macos-tcc` from crates.io.
+All three pin the `0.2.0` release. The `aural` crate publishes with `macos-tcc` from crates.io.
 
 ## license
 

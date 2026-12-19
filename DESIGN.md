@@ -121,7 +121,6 @@ Use a protected path. A missing file means "try the next path", not "denied". Do
 
 ## 6. Open items
 
-- Add Swift and Rust helpers for per-target Accessibility (`kAXTrustedCheckOptionTargetBundleIdentifier`) on macOS 27.3 when a downstream app needs them.
 - Add the other-app data reset names to the reset scripts when the wrappers accept them.
 
 - Add Automation support if a safe general API exists.

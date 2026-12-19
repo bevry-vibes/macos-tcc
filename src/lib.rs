@@ -137,6 +137,13 @@ mod ffi {
         pub static kCFBooleanTrue: *const c_void;
         pub static kCFTypeDictionaryKeyCallBacks: u8;
         pub static kCFTypeDictionaryValueCallBacks: u8;
+        pub static kCFTypeArrayCallBacks: u8;
+        pub fn CFArrayCreate(
+            allocator: *const c_void,
+            values: *const *const c_void,
+            num_values: isize,
+            callbacks: *const c_void,
+        ) -> *const c_void;
         pub fn CFDictionaryCreate(
             allocator: *const c_void,
             keys: *const *const c_void,
@@ -145,7 +152,23 @@ mod ffi {
             key_callbacks: *const c_void,
             value_callbacks: *const c_void,
         ) -> *const c_void;
+        pub fn CFStringCreateWithCString(
+            allocator: *const c_void,
+            c_str: *const std::ffi::c_char,
+            encoding: u32,
+        ) -> *const c_void;
         pub fn CFRelease(cf: *const c_void);
+    }
+
+    /// Look up the per-target Accessibility key on macOS 27.3 or later.
+    pub unsafe fn target_bundle_identifier_key() -> Option<*const c_void> {
+        let name = c"kAXTrustedCheckOptionTargetBundleIdentifier";
+        let symbol = unsafe { libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) };
+        if symbol.is_null() {
+            return None;
+        }
+        let key = unsafe { *(symbol as *const *const c_void) };
+        if key.is_null() { None } else { Some(key) }
     }
 
     #[link(name = "CoreGraphics", kind = "framework")]
@@ -190,6 +213,132 @@ pub fn request_accessibility() -> Status {
             &ffi::kCFTypeDictionaryKeyCallBacks as *const u8 as *const std::ffi::c_void,
             &ffi::kCFTypeDictionaryValueCallBacks as *const u8 as *const std::ffi::c_void,
         );
+        if dictionary.is_null() {
+            return Status::Unknown;
+        }
+        let status = from_boolean(ffi::AXIsProcessTrustedWithOptions(dictionary));
+        ffi::CFRelease(dictionary);
+        status
+    }
+}
+
+/// Check Accessibility access for specific target applications.
+///
+/// On macOS 27.3 or later this checks only the listed bundle identifiers.
+/// On earlier versions it falls back to the broad check.
+#[cfg(target_os = "macos")]
+pub fn accessibility_for(targets: &[&str]) -> Status {
+    if targets.is_empty() {
+        return accessibility();
+    }
+    let Some(target_key) = (unsafe { ffi::target_bundle_identifier_key() }) else {
+        return accessibility();
+    };
+    unsafe {
+        let mut strings: Vec<*const std::ffi::c_void> = Vec::with_capacity(targets.len());
+        for target in targets {
+            let Ok(c_str) = std::ffi::CString::new(*target) else {
+                for value in &strings {
+                    ffi::CFRelease(*value);
+                }
+                return Status::Unknown;
+            };
+            let value =
+                ffi::CFStringCreateWithCString(std::ptr::null(), c_str.as_ptr(), 0x0800_0100);
+            if value.is_null() {
+                for value in &strings {
+                    ffi::CFRelease(*value);
+                }
+                return Status::Unknown;
+            }
+            strings.push(value);
+        }
+        let array = ffi::CFArrayCreate(
+            std::ptr::null(),
+            strings.as_ptr(),
+            strings.len() as isize,
+            &ffi::kCFTypeArrayCallBacks as *const u8 as *const std::ffi::c_void,
+        );
+        for value in &strings {
+            ffi::CFRelease(*value);
+        }
+        if array.is_null() {
+            return Status::Unknown;
+        }
+        let keys = [target_key];
+        let values = [array];
+        let dictionary = ffi::CFDictionaryCreate(
+            std::ptr::null(),
+            keys.as_ptr(),
+            values.as_ptr(),
+            1,
+            &ffi::kCFTypeDictionaryKeyCallBacks as *const u8 as *const std::ffi::c_void,
+            &ffi::kCFTypeDictionaryValueCallBacks as *const u8 as *const std::ffi::c_void,
+        );
+        ffi::CFRelease(array);
+        if dictionary.is_null() {
+            return Status::Unknown;
+        }
+        let status = from_boolean(ffi::AXIsProcessTrustedWithOptions(dictionary));
+        ffi::CFRelease(dictionary);
+        status
+    }
+}
+
+/// Request Accessibility access for specific target applications.
+///
+/// On macOS 27.3 or later this requests only the listed bundle identifiers.
+/// On earlier versions it falls back to the broad request.
+#[cfg(target_os = "macos")]
+pub fn request_accessibility_for(targets: &[&str]) -> Status {
+    if targets.is_empty() {
+        return request_accessibility();
+    }
+    let Some(target_key) = (unsafe { ffi::target_bundle_identifier_key() }) else {
+        return request_accessibility();
+    };
+    unsafe {
+        let mut strings: Vec<*const std::ffi::c_void> = Vec::with_capacity(targets.len());
+        for target in targets {
+            let Ok(c_str) = std::ffi::CString::new(*target) else {
+                for value in &strings {
+                    ffi::CFRelease(*value);
+                }
+                return Status::Unknown;
+            };
+            let value =
+                ffi::CFStringCreateWithCString(std::ptr::null(), c_str.as_ptr(), 0x0800_0100);
+            if value.is_null() {
+                for value in &strings {
+                    ffi::CFRelease(*value);
+                }
+                return Status::Unknown;
+            }
+            strings.push(value);
+        }
+        let array = ffi::CFArrayCreate(
+            std::ptr::null(),
+            strings.as_ptr(),
+            strings.len() as isize,
+            &ffi::kCFTypeArrayCallBacks as *const u8 as *const std::ffi::c_void,
+        );
+        for value in &strings {
+            ffi::CFRelease(*value);
+        }
+        if array.is_null() {
+            return Status::Unknown;
+        }
+        let keys = [target_key, ffi::kAXTrustedCheckOptionPrompt];
+        let values = [array, ffi::kCFBooleanTrue];
+        let dictionary = ffi::CFDictionaryCreate(
+            std::ptr::null(),
+            keys.as_ptr(),
+            values.as_ptr(),
+            2,
+            &ffi::kCFTypeDictionaryKeyCallBacks as *const u8 as *const std::ffi::c_void,
+            &ffi::kCFTypeDictionaryValueCallBacks as *const u8 as *const std::ffi::c_void,
+        );
+        ffi::CFRelease(array);
         if dictionary.is_null() {
             return Status::Unknown;
         }
@@ -263,6 +412,16 @@ pub fn request_accessibility() -> Status {
 }
 
 #[cfg(not(target_os = "macos"))]
+pub fn accessibility_for(_targets: &[&str]) -> Status {
+    Status::Unavailable
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn request_accessibility_for(_targets: &[&str]) -> Status {
+    Status::Unavailable
+}
+
+#[cfg(not(target_os = "macos"))]
 pub fn screen_capture() -> Status {
     Status::Unavailable
 }
@@ -308,6 +467,15 @@ mod tests {
         assert_eq!(Service::ScreenCapture.label(), "Screen Recording");
         assert_eq!(Service::InputMonitoring.label(), "Input Monitoring");
         assert_eq!(Service::FullDiskAccess.label(), "Full Disk Access");
+    }
+
+    #[test]
+    fn targeted_accessibility_returns_a_status() {
+        let status = accessibility_for(&["com.apple.systempreferences"]);
+        assert!(matches!(
+            status,
+            Status::Granted | Status::NotGranted | Status::Unknown | Status::Unavailable
+        ));
     }
 
     #[test]

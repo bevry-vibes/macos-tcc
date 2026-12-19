@@ -88,6 +88,35 @@ public enum MacosTCC {
 		return AXIsProcessTrustedWithOptions(options) ? .granted : .notGranted
 	}
 
+	/// Check Accessibility access for specific target applications.
+	///
+	/// On macOS 27.3 or later this checks only the listed bundle identifiers.
+	/// On earlier versions it falls back to the broad Accessibility check.
+	public static func accessibility(targets: [String]) -> TCCStatus {
+		guard !targets.isEmpty else { return accessibility() }
+		if #available(macOS 27.3, *) {
+			let options = [kAXTrustedCheckOptionTargetBundleIdentifier as String: targets] as CFDictionary
+			return AXIsProcessTrustedWithOptions(options) ? .granted : .notGranted
+		}
+		return accessibility()
+	}
+
+	/// Request Accessibility access for specific target applications.
+	///
+	/// On macOS 27.3 or later this requests only the listed bundle identifiers.
+	/// On earlier versions it falls back to the broad Accessibility request.
+	public static func requestAccessibility(targets: [String]) -> TCCStatus {
+		guard !targets.isEmpty else { return requestAccessibility() }
+		if #available(macOS 27.3, *) {
+			let options = [
+				kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true,
+				kAXTrustedCheckOptionTargetBundleIdentifier as String: targets,
+			] as CFDictionary
+			return AXIsProcessTrustedWithOptions(options) ? .granted : .notGranted
+		}
+		return requestAccessibility()
+	}
+
 	public static func screenCapture() -> TCCStatus {
 		CGPreflightScreenCaptureAccess() ? .granted : .notGranted
 	}
