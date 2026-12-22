@@ -69,3 +69,6 @@ docs/
 target/
 .build/
 build/
+# Documentation is tracked in this project
+!docs/
+!docs/**
